@@ -37,6 +37,9 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ('Shop Settings', {
             'fields': ('free_shipping_threshold',)
         }),
+        ('Коледна украса', {
+            'fields': ('christmas_theme',)
+        }),
     )
     
     def has_add_permission(self, request):

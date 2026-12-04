@@ -44,6 +44,11 @@ class SiteSettings(models.Model):
     company_address = models.TextField(blank=True)
     
     # Settings
+    christmas_theme = models.BooleanField(
+        default=False,
+        verbose_name='Коледна украса',
+        help_text='Включва снеговалеж, коледни светлини и празнична лента на сайта.'
+    )
     free_shipping_threshold = models.DecimalField(
         max_digits=10, 
         decimal_places=2, 

@@ -1,0 +1,107 @@
+/* Norelia - Christmas decoration (enabled from Site Settings in the admin) */
+
+/* Festive top bar */
+.xmas-topbar {
+    background: linear-gradient(90deg, #8e1b2d 0%, #b3283d 50%, #8e1b2d 100%);
+    letter-spacing: 0.3px;
+}
+
+/* String of lights: a wire plus coloured bulbs that blink in two groups */
+.xmas-lights {
+    position: relative;
+    height: 16px;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 10px 9px, #e63946 4px, transparent 5px),
+        radial-gradient(circle at 30px 9px, #ffd166 4px, transparent 5px),
+        radial-gradient(circle at 50px 9px, #2a9d8f 4px, transparent 5px),
+        radial-gradient(circle at 70px 9px, #f4a6c0 4px, transparent 5px),
+        linear-gradient(#2d6a4f, #2d6a4f);
+    background-size: 80px 16px, 80px 16px, 80px 16px, 80px 16px, 100% 2px;
+    background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+    background-repeat: repeat-x, repeat-x, repeat-x, repeat-x, no-repeat;
+    animation: xmas-blink 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes xmas-blink {
+    from { opacity: 1; filter: brightness(1.15); }
+    to { opacity: 0.6; filter: brightness(0.85); }
+}
+
+/* Snowfall: three layers of flakes drifting down at different speeds */
+.xmas-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 1030;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.xmas-snow,
+.xmas-snow::before,
+.xmas-snow::after {
+    background-repeat: repeat;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, #fff 40%, rgba(190, 215, 240, 0.85) 70%, transparent 100%),
+        radial-gradient(2px 2px at 90px 70px, #fff 40%, rgba(190, 215, 240, 0.85) 70%, transparent 100%),
+        radial-gradient(3px 3px at 160px 120px, #fff 40%, rgba(190, 215, 240, 0.85) 70%, transparent 100%),
+        radial-gradient(2px 2px at 60px 160px, #fff 40%, rgba(190, 215, 240, 0.85) 70%, transparent 100%),
+        radial-gradient(3px 3px at 130px 20px, #fff 40%, rgba(190, 215, 240, 0.85) 70%, transparent 100%);
+}
+
+.xmas-snow {
+    background-size: 200px 200px;
+    animation: xmas-fall-a 14s linear infinite;
+}
+
+.xmas-snow::before,
+.xmas-snow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.xmas-snow::before {
+    background-size: 260px 260px;
+    animation: xmas-fall-b 22s linear infinite;
+    opacity: 0.8;
+}
+
+.xmas-snow::after {
+    background-size: 340px 340px;
+    animation: xmas-fall-c 32s linear infinite;
+    opacity: 0.6;
+}
+
+@keyframes xmas-fall-a {
+    from { background-position: 0 0; }
+    to { background-position: 40px 200px; }
+}
+
+@keyframes xmas-fall-b {
+    from { background-position: 0 0; }
+    to { background-position: -60px 260px; }
+}
+
+@keyframes xmas-fall-c {
+    from { background-position: 0 0; }
+    to { background-position: 50px 340px; }
+}
+
+/* Festive accents */
+.xmas .footer {
+    border-top: 3px solid #b3283d;
+}
+
+.xmas .navbar {
+    border-bottom: 2px solid #f0c4b2 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xmas-snow,
+    .xmas-snow::before,
+    .xmas-snow::after,
+    .xmas-lights {
+        animation: none;
+    }
+}

@@ -30,14 +30,17 @@
     
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% if site_settings.christmas_theme %}<link rel="stylesheet" href="{% static 'css/christmas.css' %}">{% endif %}
     
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body{% if site_settings.christmas_theme %} class="xmas"{% endif %}>
+    {% if site_settings.christmas_theme %}<div class="xmas-snow" aria-hidden="true"></div>{% endif %}
     <!-- Free shipping notice -->
-    <div class="bg-primary text-white text-center small py-2">
-        <i class="bi bi-truck"></i> Безплатна доставка при поръчки над {{ free_shipping_threshold|floatformat:"-2" }} €
+    <div class="{% if site_settings.christmas_theme %}xmas-topbar{% else %}bg-primary{% endif %} text-white text-center small py-2">
+        {% if site_settings.christmas_theme %}<i class="bi bi-snow2"></i> Весели празници от Norelia Beauty! <i class="bi bi-gift"></i> {% else %}<i class="bi bi-truck"></i> {% endif %}Безплатна доставка при поръчки над {{ free_shipping_threshold|floatformat:"-2" }} €
     </div>
+    {% if site_settings.christmas_theme %}<div class="xmas-lights" aria-hidden="true"></div>{% endif %}
     
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
@@ -132,7 +135,8 @@
     </main>
     
     <!-- Footer -->
-    <footer class="footer bg-light mt-5 py-5">
+    {% if site_settings.christmas_theme %}<div class="xmas-lights xmas-lights-footer mt-5" aria-hidden="true"></div>{% endif %}
+    <footer class="footer bg-light {% if not site_settings.christmas_theme %}mt-5 {% endif %}py-5">
         <div class="container">
             <div class="row">
                 <div class="col-md-4 mb-4">
