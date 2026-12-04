@@ -261,7 +261,7 @@ FREE_SHIPPING_THRESHOLD = Decimal(env('FREE_SHIPPING_THRESHOLD', default='50'))
 # Google Search Console: content of the verification meta tag (HTML tag method)
 GOOGLE_SITE_VERIFICATION = env('GOOGLE_SITE_VERIFICATION', default='LrdOLqUAKKVi4pQ1v5W6EvdyJQLdtDN4ljIYYcabSj8')
 # Google Tag Manager container (loaded only after cookie consent); Analytics and Ads tags are managed inside GTM
-GOOGLE_TAG_MANAGER_ID = env('GOOGLE_TAG_MANAGER_ID', default='GTM-PTR6CCSV')
+GOOGLE_TAG_MANAGER_ID = env('GOOGLE_TAG_MANAGER_ID', default='GTM-5VRBGD75')
 
 # Security Settings
 if not DEBUG:
