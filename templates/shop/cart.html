@@ -36,7 +36,7 @@
                                 <form method="post" action="{% url 'shop:update_cart' item.product.id %}" class="d-inline">
                                     {% csrf_token %}
                                     <div class="input-group" style="max-width: 130px;">
-                                        <input type="number" name="quantity" class="form-control" value="{{ item.quantity }}" min="1" max="{{ item.product.stock_quantity }}">
+                                        <input type="number" name="quantity" class="form-control" value="{{ item.quantity }}" min="1" max="{{ item.product.available_stock }}">
                                         <button type="submit" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-arrow-repeat"></i>
                                         </button>

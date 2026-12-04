@@ -56,8 +56,8 @@ class OrderService:
             product = item['product']
             quantity = item['quantity']
             
-            # Check stock availability
-            if not product.is_in_stock() or product.stock_quantity < quantity:
+            # Check stock availability (for a bundle the contained products decide)
+            if not product.is_in_stock() or product.available_stock < quantity:
                 # Rollback transaction
                 raise ValueError(f'Insufficient stock for {product.name}')
             
@@ -72,8 +72,9 @@ class OrderService:
                 subtotal=item['subtotal']
             )
             
-            # Reserve stock
-            InventoryService.reserve_stock(product, quantity)
+            # Reserve stock (a bundle reserves each product it contains)
+            for component, units in product.stock_components(quantity):
+                InventoryService.reserve_stock(component, units)
         
         return order
     
@@ -93,24 +94,27 @@ class OrderService:
         if order.status in ('confirmed', 'shipped', 'delivered'):
             if not deducted:
                 for item in order.items.select_related('product'):
-                    InventoryService.confirm_sale(
-                        product=item.product,
-                        quantity=item.quantity,
-                        reference=reference
-                    )
+                    for component, units in item.product.stock_components(item.quantity):
+                        InventoryService.confirm_sale(
+                            product=component,
+                            quantity=units,
+                            reference=reference
+                        )
         elif order.status == 'cancelled':
             if deducted:
                 for item in order.items.select_related('product'):
-                    InventoryService.adjust_stock(
-                        item.product,
-                        item.quantity,
-                        movement_type='return',
-                        reference=reference,
-                        notes='Order cancelled'
-                    )
+                    for component, units in item.product.stock_components(item.quantity):
+                        InventoryService.adjust_stock(
+                            component,
+                            units,
+                            movement_type='return',
+                            reference=reference,
+                            notes='Order cancelled'
+                        )
             elif previous_status == 'new':
                 for item in order.items.select_related('product'):
-                    InventoryService.release_reserved_stock(item.product, item.quantity)
+                    for component, units in item.product.stock_components(item.quantity):
+                        InventoryService.release_reserved_stock(component, units)
     
     @transaction.atomic
     def confirm_order(self, order):

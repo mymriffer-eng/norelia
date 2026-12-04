@@ -6,6 +6,11 @@
                 <span class="badge bg-danger">-{{ product.old_price|discount_percentage:product.price }}%</span>
             </div>
         {% endif %}
+        {% if product.is_bundle %}
+            <div class="position-absolute top-0 start-0 m-2">
+                <span class="badge bg-dark">Комплект</span>
+            </div>
+        {% endif %}
         
         {% if product.image %}
             <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">

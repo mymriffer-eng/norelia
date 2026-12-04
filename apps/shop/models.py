@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.text import slugify
 from django.urls import reverse
@@ -70,6 +73,13 @@ class Product(models.Model):
     # Stock (managed by inventory app)
     stock_quantity = models.IntegerField(default=0, verbose_name='Налична наличност')
     
+    # A bundle is sold as one product but its stock comes from the products it contains
+    is_bundle = models.BooleanField(
+        default=False,
+        verbose_name='Комплект',
+        help_text='Наличността се изчислява от продуктите в комплекта. Добавете ги в секцията "Съдържание на комплекта".'
+    )
+    
     # Main image
     image = models.ImageField(upload_to='products/', verbose_name='Главно изображение')
     
@@ -112,9 +122,43 @@ class Product(models.Model):
     def get_absolute_url(self):
         return reverse('shop:product_detail', kwargs={'slug': self.slug})
     
+    @property
+    def available_stock(self):
+        """Units that can be sold; for a bundle the limiting component decides"""
+        if not self.is_bundle:
+            return self.stock_quantity
+        counts = [
+            max(0, item.product.stock_quantity) // item.quantity
+            for item in self.bundle_items.select_related('product')
+            if item.quantity > 0
+        ]
+        return min(counts) if counts else 0
+    
+    def stock_components(self, quantity=1):
+        """(product, units) pairs whose stock is used when selling `quantity` of this product"""
+        if not self.is_bundle:
+            return [(self, quantity)]
+        return [
+            (item.product, item.quantity * quantity)
+            for item in self.bundle_items.select_related('product')
+        ]
+    
+    @property
+    def bundle_regular_price(self):
+        """Price of the bundle contents when bought separately"""
+        return sum(
+            (item.product.price * item.quantity for item in self.bundle_items.select_related('product')),
+            Decimal('0.00'),
+        )
+    
+    @property
+    def bundle_savings(self):
+        """How much is saved compared to buying the contents separately (0 if nothing)"""
+        return max(Decimal('0.00'), self.bundle_regular_price - self.price)
+    
     def is_in_stock(self):
         """Check if product is in stock"""
-        return self.stock_quantity > 0
+        return self.available_stock > 0
     
     def get_discount_percentage(self):
         """Calculate discount percentage"""
@@ -129,6 +173,42 @@ class Product(models.Model):
             category=self.category,
             is_active=True
         ).exclude(id=self.id)[:limit]
+
+
+class BundleItem(models.Model):
+    """A product (with quantity) that is part of a bundle"""
+    bundle = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name='bundle_items',
+        verbose_name='Комплект'
+    )
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.PROTECT,
+        related_name='in_bundles',
+        verbose_name='Продукт'
+    )
+    quantity = models.PositiveIntegerField(default=1, verbose_name='Количество')
+    
+    class Meta:
+        verbose_name = 'Продукт в комплект'
+        verbose_name_plural = 'Съдържание на комплекта'
+        constraints = [
+            models.UniqueConstraint(fields=['bundle', 'product'], name='unique_product_per_bundle'),
+        ]
+    
+    def __str__(self):
+        return f'{self.product.name} x {self.quantity}'
+    
+    def clean(self):
+        if self.quantity < 1:
+            raise ValidationError({'quantity': 'Количеството трябва да е поне 1.'})
+        if self.product_id and self.bundle_id:
+            if self.product_id == self.bundle_id:
+                raise ValidationError({'product': 'Комплектът не може да съдържа себе си.'})
+            if self.product.is_bundle:
+                raise ValidationError({'product': 'Комплектът не може да съдържа друг комплект.'})
 
 
 class ProductImage(models.Model):

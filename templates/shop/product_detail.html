@@ -77,6 +77,30 @@
                 <p class="lead">{{ product.short_description }}</p>
             {% endif %}
             
+            <!-- Bundle contents -->
+            {% if product.is_bundle %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-box-seam"></i> Комплектът включва:</h5>
+                        <ul class="list-unstyled mb-2">
+                            {% for item in product.bundle_items.all %}
+                                <li class="mb-1">
+                                    {{ item.quantity }} x
+                                    <a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a>
+                                    <span class="text-muted">({{ item.product.price }} €)</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        {% if product.bundle_savings > 0 %}
+                            <p class="mb-0">
+                                Цена поразделно: <span class="text-decoration-line-through">{{ product.bundle_regular_price }} €</span>
+                                <span class="badge bg-success ms-2">Спестявате {{ product.bundle_savings }} €</span>
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+            
             <!-- Stock Status -->
             <div class="mb-3">
                 {% if product.is_in_stock %}
@@ -99,7 +123,7 @@
                             <label for="quantity" class="col-form-label">Количество:</label>
                         </div>
                         <div class="col-auto">
-                            <input type="number" name="quantity" id="quantity" class="form-control" value="1" min="1" max="{{ product.stock_quantity }}" style="width: 80px;">
+                            <input type="number" name="quantity" id="quantity" class="form-control" value="1" min="1" max="{{ product.available_stock }}" style="width: 80px;">
                         </div>
                         <div class="col-auto">
                             <button type="submit" class="btn btn-primary btn-lg">

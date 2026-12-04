@@ -147,8 +147,8 @@ def add_to_cart(request, product_id):
     quantity = int(request.POST.get('quantity', 1))
     
     # Check stock
-    if quantity > product.stock_quantity:
-        messages.error(request, f'Недостатъчна наличност. Налични: {product.stock_quantity}')
+    if quantity > product.available_stock:
+        messages.error(request, f'Недостатъчна наличност. Налични: {product.available_stock}')
         return redirect('shop:product_detail', slug=product.slug)
     
     # Get cart
@@ -158,8 +158,8 @@ def add_to_cart(request, product_id):
     # Add or update quantity
     if product_id_str in cart:
         new_quantity = cart[product_id_str] + quantity
-        if new_quantity > product.stock_quantity:
-            messages.error(request, f'Недостатъчна наличност. Налични: {product.stock_quantity}')
+        if new_quantity > product.available_stock:
+            messages.error(request, f'Недостатъчна наличност. Налични: {product.available_stock}')
             return redirect('shop:cart')
         cart[product_id_str] = new_quantity
     else:
@@ -181,8 +181,8 @@ def update_cart(request, product_id):
         
         # Check stock
         product = get_object_or_404(Product, id=product_id)
-        if quantity > product.stock_quantity:
-            messages.error(request, f'Недостатъчна наличност. Налични: {product.stock_quantity}')
+        if quantity > product.available_stock:
+            messages.error(request, f'Недостатъчна наличност. Налични: {product.available_stock}')
             return redirect('shop:cart')
         
         # Update cart
@@ -235,10 +235,10 @@ def checkout(request):
             product = Product.objects.get(id=product_id, is_active=True)
             
             # Check stock availability
-            if quantity > product.stock_quantity:
+            if quantity > product.available_stock:
                 messages.error(
                     request, 
-                    f'Недостатъчна наличност за "{product.name}". Налични: {product.stock_quantity}'
+                    f'Недостатъчна наличност за "{product.name}". Налични: {product.available_stock}'
                 )
                 return redirect('shop:cart')
             

@@ -260,7 +260,7 @@ def admin_dashboard(request):
     recent_orders = Order.objects.all().order_by('-created_at')[:10]
     
     # Out of stock products
-    out_of_stock = Product.objects.filter(stock_quantity=0, is_active=True)
+    out_of_stock = Product.objects.filter(stock_quantity=0, is_active=True, is_bundle=False)
     
     # Low stock products
     low_stock = ProductInventory.objects.filter(
