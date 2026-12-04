@@ -64,3 +64,22 @@
     </div>
 </div>
 {% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var key = 'norelia_purchase_' + '{{ order.order_number|escapejs }}';
+    try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, '1');
+    } catch (e) {}
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+        event: 'purchase',
+        transaction_id: '{{ order.order_number|escapejs }}',
+        value: {{ order.total|stringformat:"f" }},
+        currency: 'EUR'
+    });
+})();
+</script>
+{% endblock %}
