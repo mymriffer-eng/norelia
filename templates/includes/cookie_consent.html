@@ -5,7 +5,7 @@
                 <h6 class="mb-1">Използваме бисквитки</h6>
                 <p class="mb-0 small">
                     Необходимите бисквитки са нужни за работата на сайта (количка, вход, поръчки).
-                    С Вашето съгласие използваме и аналитични бисквитки (Google Analytics), за да подобрим сайта.
+                    С Вашето съгласие използваме и аналитични и рекламни бисквитки (Google Analytics, Google Ads), за да подобрим сайта и рекламите.
                     Можете да откажете без последствия. Повече в
                     <a href="{% url 'core:cookies' %}">Политиката за бисквитки</a> и
                     <a href="{% url 'core:privacy' %}">Политиката за поверителност</a>.
@@ -36,7 +36,7 @@
 <script>
 (function () {
     var KEY = 'norelia_cookie_consent';
-    var GA_ID = '{{ google_analytics_id|escapejs }}';
+    var GTM_ID = '{{ google_tag_manager_id|escapejs }}';
     var banner = document.getElementById('cookie-banner');
     var loaded = false;
 
@@ -48,26 +48,25 @@
         try { localStorage.setItem(KEY, value); } catch (e) {}
     }
 
-    function loadAnalytics() {
-        if (loaded || !GA_ID) { return; }
+    function loadTagManager() {
+        if (loaded || !GTM_ID) { return; }
         loaded = true;
         window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { window.dataLayer.push(arguments); };
-        window.gtag('js', new Date());
-        window.gtag('config', GA_ID);
+        window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
         var s = document.createElement('script');
         s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+        s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(GTM_ID);
         document.head.appendChild(s);
     }
 
-    function removeAnalyticsCookies() {
+    function removeTrackingCookies() {
         var host = location.hostname.split('.');
         var domains = [location.hostname];
         if (host.length > 1) { domains.push('.' + host.slice(-2).join('.')); }
         document.cookie.split(';').forEach(function (c) {
             var name = c.split('=')[0].trim();
-            if (name === '_ga' || name.indexOf('_ga_') === 0 || name === '_gid') {
+            if (name === '_ga' || name.indexOf('_ga_') === 0 || name === '_gid' ||
+                name.indexOf('_gcl_') === 0 || name.indexOf('_gac_') === 0) {
                 domains.forEach(function (d) {
                     document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + d;
                 });
@@ -83,10 +82,11 @@
         setConsent(value);
         hideBanner();
         if (value === 'granted') {
-            loadAnalytics();
+            loadTagManager();
         } else {
-            removeAnalyticsCookies();
-            if (loaded) { window['ga-disable-' + GA_ID] = true; }
+            removeTrackingCookies();
+            // A loaded tag container cannot be unloaded - reload the page without it
+            if (loaded) { location.reload(); }
         }
     }
 
@@ -102,7 +102,7 @@
 
     var current = getConsent();
     if (current === 'granted') {
-        loadAnalytics();
+        loadTagManager();
     } else if (current !== 'denied') {
         showBanner();
     }

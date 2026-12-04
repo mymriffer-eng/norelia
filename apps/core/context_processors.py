@@ -29,5 +29,5 @@ def site_settings(request):
         'contact_email': settings.CONTACT_EMAIL,
         'free_shipping_threshold': settings.FREE_SHIPPING_THRESHOLD,
         'google_site_verification': settings.GOOGLE_SITE_VERIFICATION,
-        'google_analytics_id': settings.GOOGLE_ANALYTICS_ID,
+        'google_tag_manager_id': settings.GOOGLE_TAG_MANAGER_ID,
     }
