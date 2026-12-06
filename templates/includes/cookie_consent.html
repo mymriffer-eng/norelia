@@ -36,9 +36,7 @@
 <script>
 (function () {
     var KEY = 'norelia_cookie_consent';
-    var GTM_ID = '{{ google_tag_manager_id|escapejs }}';
     var banner = document.getElementById('cookie-banner');
-    var loaded = false;
 
     function getConsent() {
         try { return localStorage.getItem(KEY); } catch (e) { return null; }
@@ -48,15 +46,15 @@
         try { localStorage.setItem(KEY, value); } catch (e) {}
     }
 
-    function loadTagManager() {
-        if (loaded || !GTM_ID) { return; }
-        loaded = true;
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(GTM_ID);
-        document.head.appendChild(s);
+    // Consent Mode v2: the default (denied) is set in includes/gtm_head.html
+    function updateConsent(value) {
+        if (typeof gtag !== 'function') { return; }
+        gtag('consent', 'update', {
+            'ad_storage': value,
+            'ad_user_data': value,
+            'ad_personalization': value,
+            'analytics_storage': value
+        });
     }
 
     function removeTrackingCookies() {
@@ -81,13 +79,8 @@
     function apply(value) {
         setConsent(value);
         hideBanner();
-        if (value === 'granted') {
-            loadTagManager();
-        } else {
-            removeTrackingCookies();
-            // A loaded tag container cannot be unloaded - reload the page without it
-            if (loaded) { location.reload(); }
-        }
+        updateConsent(value);
+        if (value !== 'granted') { removeTrackingCookies(); }
     }
 
     if (banner) {
@@ -101,9 +94,7 @@
     });
 
     var current = getConsent();
-    if (current === 'granted') {
-        loadTagManager();
-    } else if (current !== 'denied') {
+    if (current !== 'granted' && current !== 'denied') {
         showBanner();
     }
 })();

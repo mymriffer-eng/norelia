@@ -1,10 +1,16 @@
 from django.shortcuts import render, get_object_or_404
+from apps.core import analytics
 from .models import Order
 
 
 def order_success(request, order_number):
     """Order success page"""
     order = get_object_or_404(Order, order_number=order_number)
+
+    # Report the purchase once, only to the browser that just placed the order
+    if request.session.get('ga_purchase') == order.order_number:
+        del request.session['ga_purchase']
+        analytics.push_now(request, analytics.purchase_event(order))
     
     context = {
         'order': order,

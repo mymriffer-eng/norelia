@@ -6,6 +6,7 @@ from django.db.models import Q
 from .models import Category, Product
 from .forms import CheckoutForm
 from apps.orders.services import OrderService
+from apps.core import analytics
 
 
 def _shipping_info(total):
@@ -62,6 +63,7 @@ def product_detail(request, slug):
     
     # Get related products
     related_products = product.get_related_products(limit=4)
+    analytics.push_now(request, analytics.view_item_event(product))
     
     context = {
         'product': product,
@@ -166,6 +168,7 @@ def add_to_cart(request, product_id):
         cart[product_id_str] = quantity
     
     save_cart(request, cart)
+    analytics.push_next(request, analytics.add_to_cart_event(product, quantity))
     messages.success(request, f'Продуктът "{product.name}" е добавен в количката!')
     
     return redirect('shop:cart')
@@ -272,6 +275,7 @@ def checkout(request):
             if order:
                 # Clear cart
                 request.session['cart'] = {}
+                request.session['ga_purchase'] = order.order_number
                 request.session.modified = True
                 
                 messages.success(request, f'Поръчката е направена успешно! Номер: {order.order_number}')
@@ -293,6 +297,7 @@ def checkout(request):
             }
         
         form = CheckoutForm(initial=initial_data)
+        analytics.push_now(request, analytics.begin_checkout_event(cart_items, total))
     
     context = {
         'form': form,

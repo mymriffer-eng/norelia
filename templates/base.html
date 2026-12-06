@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
+    {% include 'includes/gtm_head.html' %}
     
     <title>{% block title %}{{ site_settings.site_name }}{% endblock %}</title>
     
@@ -205,6 +206,20 @@
     <!-- Custom JS -->
     <script src="{% static 'js/main.js' %}"></script>
     
+    {% if ga_events %}
+    {{ ga_events|json_script:"ga-events" }}
+    <script>
+    (function () {
+        var el = document.getElementById('ga-events');
+        if (!el) { return; }
+        window.dataLayer = window.dataLayer || [];
+        JSON.parse(el.textContent).forEach(function (e) {
+            window.dataLayer.push({ecommerce: null});
+            window.dataLayer.push(e);
+        });
+    })();
+    </script>
+    {% endif %}
     {% block extra_js %}{% endblock %}
     {% include 'includes/cookie_consent.html' %}
 </body>

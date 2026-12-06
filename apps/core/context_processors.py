@@ -13,6 +13,14 @@ def company_info(site):
     }
 
 
+def analytics(request):
+    """GA4 e-commerce events queued for this page (see apps/core/analytics.py)"""
+    events = list(getattr(request, 'ga_events', []))
+    if 'ga_events' in request.session:
+        events = request.session.pop('ga_events') + events
+    return {'ga_events': events}
+
+
 def site_settings(request):
     """
     Add site settings to all templates context
