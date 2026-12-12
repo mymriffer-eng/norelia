@@ -38,4 +38,5 @@ def site_settings(request):
         'free_shipping_threshold': settings.FREE_SHIPPING_THRESHOLD,
         'google_site_verification': settings.GOOGLE_SITE_VERIFICATION,
         'google_tag_manager_id': settings.GOOGLE_TAG_MANAGER_ID,
+        'meta_pixel_id': settings.META_PIXEL_ID,
     }

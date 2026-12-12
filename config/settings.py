@@ -263,6 +263,7 @@ FREE_SHIPPING_THRESHOLD = Decimal(env('FREE_SHIPPING_THRESHOLD', default='50'))
 GOOGLE_SITE_VERIFICATION = env('GOOGLE_SITE_VERIFICATION', default='LrdOLqUAKKVi4pQ1v5W6EvdyJQLdtDN4ljIYYcabSj8')
 # Google Tag Manager container (loaded only after cookie consent); Analytics and Ads tags are managed inside GTM
 GOOGLE_TAG_MANAGER_ID = env('GOOGLE_TAG_MANAGER_ID', default='GTM-5VRBGD75')
+META_PIXEL_ID = env('META_PIXEL_ID', default='28874876162189924')
 
 # Security Settings
 if not DEBUG:

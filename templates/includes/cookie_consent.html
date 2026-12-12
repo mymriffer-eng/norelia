@@ -48,6 +48,9 @@
 
     // Consent Mode v2: the default (denied) is set in includes/gtm_head.html
     function updateConsent(value) {
+        if (window.noreliaMeta) {
+            if (value === 'granted') { window.noreliaMeta.grant(); } else { window.noreliaMeta.revoke(); }
+        }
         if (typeof gtag !== 'function') { return; }
         gtag('consent', 'update', {
             'ad_storage': value,
@@ -64,7 +67,8 @@
         document.cookie.split(';').forEach(function (c) {
             var name = c.split('=')[0].trim();
             if (name === '_ga' || name.indexOf('_ga_') === 0 || name === '_gid' ||
-                name.indexOf('_gcl_') === 0 || name.indexOf('_gac_') === 0) {
+                name.indexOf('_gcl_') === 0 || name.indexOf('_gac_') === 0 ||
+                name === '_fbp' || name === '_fbc') {
                 domains.forEach(function (d) {
                     document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + d;
                 });

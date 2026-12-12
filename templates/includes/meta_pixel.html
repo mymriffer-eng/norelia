@@ -1,0 +1,62 @@
+{% if meta_pixel_id %}
+<!-- Meta Pixel: loaded only after the visitor accepts all cookies -->
+<script>
+(function () {
+    var PIXEL_ID = '{{ meta_pixel_id|escapejs }}';
+    var KEY = 'norelia_cookie_consent';
+    var loaded = false;
+    var allowed = false;
+    var NAMES = {view_item: 'ViewContent', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', purchase: 'Purchase'};
+
+    function loadPixel() {
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', PIXEL_ID);
+        fbq('track', 'PageView');
+    }
+
+    window.noreliaMeta = {
+        grant: function () {
+            allowed = true;
+            if (!loaded) { loaded = true; loadPixel(); }
+            else { fbq('consent', 'grant'); }
+        },
+        revoke: function () {
+            allowed = false;
+            if (loaded) { fbq('consent', 'revoke'); }
+        },
+        // Maps a GA4 e-commerce dataLayer event to the matching Meta standard event
+        track: function (e) {
+            if (!allowed || !e || !e.ecommerce || !NAMES[e.event]) { return; }
+            var ec = e.ecommerce, items = ec.items || [];
+            var data = {
+                content_type: 'product',
+                content_ids: items.map(function (i) { return i.item_id; }),
+                contents: items.map(function (i) { return {id: i.item_id, quantity: i.quantity, item_price: i.price}; }),
+                currency: ec.currency,
+                value: ec.value
+            };
+            if (e.event === 'view_item' && items.length) { data.content_name = items[0].item_name; }
+            if (e.event === 'begin_checkout' || e.event === 'purchase') {
+                data.num_items = items.reduce(function (n, i) { return n + i.quantity; }, 0);
+            }
+            if (e.event === 'purchase') {
+                fbq('track', NAMES[e.event], data, {eventID: ec.transaction_id});
+            } else {
+                fbq('track', NAMES[e.event], data);
+            }
+        }
+    };
+
+    try {
+        if (localStorage.getItem(KEY) === 'granted') { window.noreliaMeta.grant(); }
+    } catch (e) {}
+})();
+</script>
+{% endif %}

@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification }}">{% endif %}
     {% include 'includes/gtm_head.html' %}
+    {% include 'includes/meta_pixel.html' %}
     
     <title>{% block title %}{{ site_settings.site_name }}{% endblock %}</title>
     
@@ -216,6 +217,7 @@
         JSON.parse(el.textContent).forEach(function (e) {
             window.dataLayer.push({ecommerce: null});
             window.dataLayer.push(e);
+            if (window.noreliaMeta) { window.noreliaMeta.track(e); }
         });
     })();
     </script>
