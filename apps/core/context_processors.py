@@ -39,4 +39,5 @@ def site_settings(request):
         'google_site_verification': settings.GOOGLE_SITE_VERIFICATION,
         'google_tag_manager_id': settings.GOOGLE_TAG_MANAGER_ID,
         'meta_pixel_id': settings.META_PIXEL_ID,
+        'meta_domain_verification': settings.META_DOMAIN_VERIFICATION,
     }
