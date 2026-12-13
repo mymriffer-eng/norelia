@@ -207,11 +207,15 @@ class InvoiceService:
             company_vat = site_settings.company_vat or ''
             company_vat_number = site_settings.vat_number
             company_address = site_settings.company_address or ''
+            bank_name = site_settings.bank_name
+            bank_iban = site_settings.bank_iban
+            bank_bic = site_settings.bank_bic
         except:
             company_name = 'Norelia'
             company_vat = ''
             company_vat_number = ''
             company_address = ''
+            bank_name = bank_iban = bank_bic = ''
         
         # Title
         elements.append(Paragraph("ФАКТУРА", title_style))
@@ -393,7 +397,29 @@ class InvoiceService:
         elements.append(Spacer(1, 1*cm))
         
         # Payment info
-        elements.append(Paragraph("<b>Начин на плащане:</b> Наложен платеж", styles['Normal']))
+        elements.append(Paragraph(
+            f"<b>Начин на плащане:</b> {escape(invoice.get_payment_method_display())}", styles['Normal']
+        ))
+        if invoice.payment_method == 'bank':
+            bank_rows = [
+                ['Получател:', _clean(company_name)],
+                ['Банка:', _clean(bank_name)],
+                ['IBAN:', _clean(bank_iban)],
+                ['BIC/SWIFT:', _clean(bank_bic)],
+                ['Валута:', 'EUR'],
+                ['Основание:', f'Фактура № {invoice.invoice_number}'],
+            ]
+            bank_rows = [
+                [k, Paragraph(escape(v), value_style)] for k, v in bank_rows if v
+            ]
+            bank_table = Table(bank_rows, colWidths=[3*cm, 14*cm], hAlign='LEFT')
+            bank_table.setStyle(TableStyle([
+                ('FONTNAME', (0, 0), (0, -1), font_bold),
+                ('FONTSIZE', (0, 0), (-1, -1), 10),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ]))
+            elements.append(Spacer(1, 0.3*cm))
+            elements.append(bank_table)
         
         # Notes
         if invoice.notes:

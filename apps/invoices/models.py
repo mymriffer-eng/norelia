@@ -45,6 +45,16 @@ class Invoice(models.Model):
     # Customer type
     is_company = models.BooleanField(default=False, verbose_name='Фирмен клиент')
     
+    PAYMENT_CHOICES = [
+        ('cod', 'Наложен платеж'),
+        ('bank', 'Банков превод'),
+    ]
+    payment_method = models.CharField(
+        max_length=10, choices=PAYMENT_CHOICES, default='cod',
+        verbose_name='Начин на плащане',
+        help_text='При банков превод във фактурата се показват данните на фирмената сметка'
+    )
+    
     # Customer details (manual entry)
     customer_name = models.CharField(max_length=200, verbose_name='Име на клиент / Фирма')
     customer_email = models.EmailField(verbose_name='Имейл', blank=True)

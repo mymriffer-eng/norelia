@@ -31,6 +31,9 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ('Business Information', {
             'fields': ('company_name', 'company_vat', 'company_vat_number', 'company_address')
         }),
+        ('Банкова сметка (показва се във фактури с банков превод)', {
+            'fields': ('bank_name', 'bank_iban', 'bank_bic')
+        }),
         ('SEO', {
             'fields': ('meta_keywords',)
         }),

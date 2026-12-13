@@ -43,6 +43,11 @@ class SiteSettings(models.Model):
     )
     company_address = models.TextField(blank=True)
     
+    # Bank account shown on invoices paid by bank transfer
+    bank_name = models.CharField(max_length=200, blank=True, verbose_name='Банка')
+    bank_iban = models.CharField(max_length=50, blank=True, verbose_name='IBAN')
+    bank_bic = models.CharField(max_length=20, blank=True, verbose_name='BIC/SWIFT')
+    
     # Settings
     christmas_theme = models.BooleanField(
         default=False,

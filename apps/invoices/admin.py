@@ -56,7 +56,7 @@ class InvoiceAdmin(admin.ModelAdmin):
         'created_at',
         'actions_column'
     ]
-    list_filter = ['invoice_date', 'is_company', 'created_at']
+    list_filter = ['invoice_date', 'is_company', 'payment_method', 'created_at']
     search_fields = [
         'invoice_number',
         'customer_name',
@@ -83,6 +83,10 @@ class InvoiceAdmin(admin.ModelAdmin):
         }),
         ('Тип клиент', {
             'fields': ('is_company',)
+        }),
+        ('Плащане', {
+            'fields': ('payment_method',),
+            'description': 'При банков превод във фактурата се показват данните на банковата сметка от Site Settings.'
         }),
         ('Данни на клиент', {
             'fields': (
