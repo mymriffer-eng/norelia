@@ -1,0 +1,130 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Начало</a> &rsaquo;
+  <a href="{% url 'admin:orders_order_changelist' %}">Поръчки</a> &rsaquo;
+  <a href="{{ change_url }}">{{ order.order_number }}</a> &rsaquo; Товарителница
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p>
+    <strong>{{ order.get_full_name }}</strong>, {{ order.phone }}<br>
+    {{ order.city }}, {{ order.address }}<br>
+    Наложен платеж: <strong>{{ order.total }} €</strong>
+    (касовата бележка се издава от Спиди от името на фирмата).
+  </p>
+
+  <form method="post" id="waybill-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.site_id }}{{ form.site_name }}{{ form.office_id }}{{ form.office_name }}
+    <fieldset class="module aligned">
+      <div class="form-row">
+        <label>Куриер:</label> Спиди (Стандарт 24 часа)
+      </div>
+      <div class="form-row">
+        <label for="id_delivery_type">Доставка:</label>
+        {{ form.delivery_type }}
+      </div>
+      <div class="form-row">
+        <label for="site_search">Населено място:</label>
+        <input type="text" id="site_search" value="{{ form.site_name.value|default:order.city }}" size="30" autocomplete="off">
+        <select id="site_select" style="min-width:300px"></select>
+        <span id="site_msg" class="help"></span>
+      </div>
+      <div class="form-row" id="office_row" style="display:none">
+        <label for="office_select">Офис:</label>
+        <select id="office_select" style="min-width:400px"></select>
+      </div>
+      <div class="form-row">
+        <label for="id_weight">Тегло (кг):</label>
+        {{ form.weight }} {{ form.weight.errors }}
+      </div>
+      <div class="form-row">
+        <label for="id_courier_payer">Плаща доставката:</label>
+        {{ form.courier_payer }}
+        <div class="help">Над прага за безплатна доставка плаща магазинът, иначе клиентът при получаване.</div>
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" class="default" value="Създай товарителница">
+      <a href="{{ change_url }}" class="closelink">Отказ</a>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var sitesUrl = "{{ sites_url|escapejs }}";
+  var officesUrl = "{{ offices_url|escapejs }}";
+  var $ = function (id) { return document.getElementById(id); };
+  var typeSel = $('id_delivery_type'), search = $('site_search'), siteSel = $('site_select');
+  var officeRow = $('office_row'), officeSel = $('office_select'), msg = $('site_msg');
+  var siteId = $('id_site_id'), siteName = $('id_site_name');
+  var officeId = $('id_office_id'), officeName = $('id_office_name');
+  var timer = null;
+  var initialSite = siteId.value, initialOffice = officeId.value;
+
+  function fetchJson(url) { return fetch(url, {credentials: 'same-origin'}).then(function (r) { return r.json(); }); }
+
+  function fillSelect(sel, items) {
+    sel.innerHTML = '';
+    items.forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = it.id; o.textContent = it.label; o.dataset.name = it.name;
+      sel.appendChild(o);
+    });
+  }
+
+  function applySite() {
+    var o = siteSel.options[siteSel.selectedIndex];
+    siteId.value = o ? o.value : '';
+    siteName.value = o ? o.dataset.name : '';
+    if (typeSel.value === 'office') loadOffices();
+  }
+
+  function applyOffice() {
+    var o = officeSel.options[officeSel.selectedIndex];
+    officeId.value = o ? o.value : '';
+    officeName.value = o ? o.dataset.name : '';
+  }
+
+  function loadSites() {
+    var q = search.value.trim();
+    if (q.length < 2) return;
+    msg.textContent = 'Търсене...';
+    fetchJson(sitesUrl + '?q=' + encodeURIComponent(q)).then(function (d) {
+      fillSelect(siteSel, d.results || []);
+      msg.textContent = d.error ? d.error : ((d.results || []).length ? '' : 'Няма резултати');
+      if (initialSite) { siteSel.value = initialSite; initialSite = ''; }
+      applySite();
+    });
+  }
+
+  function loadOffices() {
+    officeSel.innerHTML = '';
+    if (!siteId.value) { applyOffice(); return; }
+    fetchJson(officesUrl + '?site=' + encodeURIComponent(siteId.value)).then(function (d) {
+      fillSelect(officeSel, d.results || []);
+      if (initialOffice) { officeSel.value = initialOffice; initialOffice = ''; }
+      applyOffice();
+    });
+  }
+
+  function toggle() {
+    var office = typeSel.value === 'office';
+    officeRow.style.display = office ? '' : 'none';
+    if (office) loadOffices(); else { officeId.value = ''; officeName.value = ''; }
+  }
+
+  search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(loadSites, 350); });
+  siteSel.addEventListener('change', applySite);
+  officeSel.addEventListener('change', applyOffice);
+  typeSel.addEventListener('change', toggle);
+  loadSites();
+  toggle();
+})();
+</script>
+{% endblock %}

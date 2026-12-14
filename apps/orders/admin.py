@@ -1,7 +1,7 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db import transaction
 from django.utils.html import format_html
-from django.urls import reverse
+from django.urls import path, reverse
 from .models import Order, OrderItem
 
 
@@ -57,6 +57,7 @@ class OrderAdmin(admin.ModelAdmin):
         'subtotal',
         'shipping_cost',
         'total',
+        'waybill',
         'created_at',
         'updated_at'
     ]
@@ -78,6 +79,9 @@ class OrderAdmin(admin.ModelAdmin):
         }),
         ('Order Details', {
             'fields': ('notes', 'payment_method')
+        }),
+        ('Товарителница', {
+            'fields': ('waybill',)
         }),
         ('Totals', {
             'fields': ('subtotal', 'shipping_cost', 'total')
@@ -132,6 +136,26 @@ class OrderAdmin(admin.ModelAdmin):
         return '-'
     invoice_link.short_description = 'Invoice'
     
+    def waybill(self, obj):
+        from apps.shipping.admin_views import waybill_box
+        return waybill_box(obj)
+    waybill.short_description = 'Товарителница'
+    
+    def get_urls(self):
+        from functools import partial
+        from apps.shipping import admin_views
+        
+        def view(func):
+            return self.admin_site.admin_view(partial(func, self))
+        
+        custom = [
+            path('waybill/sites/', view(admin_views.lookup_sites), name='orders_order_waybill_sites'),
+            path('waybill/offices/', view(admin_views.lookup_offices), name='orders_order_waybill_offices'),
+            path('<int:order_id>/waybill/', view(admin_views.waybill_create), name='orders_order_waybill_create'),
+            path('<int:order_id>/waybill/pdf/', view(admin_views.waybill_pdf), name='orders_order_waybill_pdf'),
+        ]
+        return custom + super().get_urls()
+    
     def has_add_permission(self, request):
         # Orders are created through website, not admin
         return False
@@ -159,7 +183,27 @@ class OrderAdmin(admin.ModelAdmin):
         super().delete_queryset(request, queryset)
     
     # Custom actions
-    actions = ['mark_as_confirmed', 'mark_as_shipped', 'mark_as_delivered', 'mark_as_cancelled']
+    actions = [
+        'mark_as_confirmed', 'mark_as_shipped', 'mark_as_delivered', 'mark_as_cancelled',
+        'cancel_waybill',
+    ]
+    
+    @admin.action(description='Анулирай товарителницата (Спиди)')
+    def cancel_waybill(self, request, queryset):
+        from apps.shipping import speedy
+        done = 0
+        for order in queryset:
+            shipment = getattr(order, 'shipment', None)
+            if not shipment:
+                continue
+            try:
+                speedy.cancel_shipment(shipment.shipment_number)
+            except speedy.SpeedyError as exc:
+                self.message_user(request, f'{order.order_number}: Спиди: {exc}', messages.ERROR)
+                continue
+            shipment.delete()
+            done += 1
+        self.message_user(request, f'Анулирани товарителници: {done}.')
     
     def _set_status(self, request, queryset, status, label):
         # save() per order (not queryset.update) so signals fire and the customer gets an email

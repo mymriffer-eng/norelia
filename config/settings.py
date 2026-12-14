@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'apps.inventory.apps.InventoryConfig',
     'apps.orders.apps.OrdersConfig',
     'apps.invoices.apps.InvoicesConfig',
+    'apps.shipping.apps.ShippingConfig',
 ]
 
 MIDDLEWARE = [
@@ -265,6 +266,15 @@ GOOGLE_SITE_VERIFICATION = env('GOOGLE_SITE_VERIFICATION', default='LrdOLqUAKKVi
 GOOGLE_TAG_MANAGER_ID = env('GOOGLE_TAG_MANAGER_ID', default='GTM-5VRBGD75')
 META_PIXEL_ID = env('META_PIXEL_ID', default='28874876162189924')
 META_DOMAIN_VERIFICATION = env('META_DOMAIN_VERIFICATION', default='ut2hekbhtxfxwzcpdydy4u6z5s9alt')
+
+# Speedy courier API (credentials come from the contract; keep them in .env)
+SPEEDY_API_URL = env('SPEEDY_API_URL', default='https://api.speedy.bg/v1')
+SPEEDY_USERNAME = env('SPEEDY_USERNAME', default='')
+SPEEDY_PASSWORD = env('SPEEDY_PASSWORD', default='')
+SPEEDY_SERVICE_ID = env.int('SPEEDY_SERVICE_ID', default=505)  # 505 = Standard 24h
+# VAT group letter (Cyrillic) used on the COD fiscal receipt issued by Speedy: Б = 20% VAT
+SPEEDY_VAT_GROUP = env('SPEEDY_VAT_GROUP', default='\u0411')
+SPEEDY_DEFAULT_WEIGHT = env.float('SPEEDY_DEFAULT_WEIGHT', default=1.0)
 
 # Security Settings
 if not DEBUG:
