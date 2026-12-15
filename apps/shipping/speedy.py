@@ -173,6 +173,42 @@ def build_shipment(order, delivery_type, site_id=None, office_id=None, weight=No
     }
 
 
+def calculate_price(delivery_type, site_id, office_id, cod_amount, weight=None, courier_payer='recipient'):
+    """Courier price with VAT (Decimal) for a COD parcel"""
+    if delivery_type == 'office':
+        if not office_id:
+            raise SpeedyError('Изберете офис на Спиди.')
+        recipient = {'privatePerson': True, 'pickupOfficeId': int(office_id)}
+    else:
+        if not site_id:
+            raise SpeedyError('Изберете населено място.')
+        recipient = {
+            'privatePerson': True,
+            'addressLocation': {'countryId': COUNTRY_BG, 'siteId': int(site_id)},
+        }
+    data = call(
+        '/calculate',
+        recipient=recipient,
+        service={
+            'serviceIds': [settings.SPEEDY_SERVICE_ID],
+            'autoAdjustPickupDate': True,
+            'additionalServices': {
+                'cod': {'amount': float(cod_amount), 'processingType': 'CASH'},
+            },
+        },
+        content={
+            'parcelsCount': 1,
+            'totalWeight': float(weight or settings.SPEEDY_DEFAULT_WEIGHT),
+        },
+        payment={'courierServicePayer': 'SENDER' if courier_payer == 'sender' else 'RECIPIENT'},
+    )
+    calculations = data.get('calculations') or []
+    if not calculations or 'price' not in calculations[0]:
+        error = (calculations[0].get('error') if calculations else None) or {}
+        raise SpeedyError(error.get('message') or 'Цената не може да бъде изчислена.')
+    return Decimal(str(calculations[0]['price']['total']))
+
+
 def validate_shipment(body):
     """Ask Speedy to validate a shipment request without creating it"""
     call('/validation/shipment', **body)

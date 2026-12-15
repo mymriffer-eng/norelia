@@ -7,4 +7,5 @@ app_name = 'shipping'
 urlpatterns = [
     path('sites/', views.sites, name='sites'),
     path('offices/', views.offices, name='offices'),
+    path('price/', views.price, name='price'),
 ]

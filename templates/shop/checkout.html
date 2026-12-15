@@ -188,7 +188,7 @@
                         {% if free_shipping %}
                             <strong class="text-success">Безплатна</strong>
                         {% else %}
-                            <span>Според тарифата на куриера</span>
+                            <span id="shippingPrice" class="text-end">Според тарифата на куриера</span>
                         {% endif %}
                     </div>
                     {% if not free_shipping %}
@@ -240,6 +240,28 @@ document.addEventListener('DOMContentLoaded', function () {
     var officeId = $('{{ form.speedy_office_id.id_for_label }}'), officeName = $('{{ form.speedy_office_name.id_for_label }}');
     var radios = document.querySelectorAll('input[name="delivery_type"]');
     var timer = null, pendingSite = siteId.value, pendingOffice = officeId.value;
+    var priceUrl = "{% url 'shipping:price' %}";
+    var priceBox = $('shippingPrice'), priceTimer = null;
+    var defaultPrice = priceBox ? priceBox.textContent : '';
+
+    function updatePrice() {
+        if (!priceBox) return;
+        clearTimeout(priceTimer);
+        priceTimer = setTimeout(function () {
+            var office = deliveryType() === 'office';
+            if ((office && !officeId.value) || (!office && !siteId.value)) {
+                priceBox.textContent = defaultPrice;
+                return;
+            }
+            var qs = '?type=' + (office ? 'office' : 'address') + '&site=' + encodeURIComponent(siteId.value) + '&office=' + encodeURIComponent(officeId.value);
+            priceBox.textContent = 'Изчисляване...';
+            getJson(priceUrl + qs).then(function (d) {
+                if (d.free) priceBox.textContent = 'Безплатна';
+                else if (d.price) priceBox.textContent = d.price + ' € (плаща се при получаване)';
+                else priceBox.textContent = defaultPrice;
+            }).catch(function () { priceBox.textContent = defaultPrice; });
+        }, 200);
+    }
 
     function deliveryType() {
         var r = document.querySelector('input[name="delivery_type"]:checked');
@@ -265,11 +287,13 @@ document.addEventListener('DOMContentLoaded', function () {
         siteName.value = o && o.value ? o.dataset.name : '';
         officeId.value = ''; officeName.value = '';
         if (deliveryType() === 'office') loadOffices();
+        updatePrice();
     }
     function applyOffice() {
         var o = officeSel.options[officeSel.selectedIndex];
         officeId.value = o && o.value ? o.value : '';
         officeName.value = o && o.value ? o.dataset.name : '';
+        updatePrice();
     }
     function loadSites() {
         var q = city.value.trim().replace(/^(гр|с|к\.к|м)\.\s*/i, '');
@@ -292,6 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
         siteName.value = o && o.value ? o.dataset.name : '';
         if (!siteId.value) { officeId.value = ''; officeName.value = ''; }
         if (deliveryType() === 'office') { if (keep) pendingOffice = keep; loadOffices(); }
+        updatePrice();
     }
     function loadOffices() {
         fill(officeSel, [], 'Изберете офис или автомат');
@@ -310,10 +335,12 @@ document.addEventListener('DOMContentLoaded', function () {
         officeBox.classList.toggle('d-none', !office);
         addressBox.classList.toggle('d-none', office);
         if (office) loadOffices();
+        updatePrice();
     }
 
     city.addEventListener('input', function () {
         siteId.value = ''; siteName.value = ''; officeId.value = ''; officeName.value = '';
+        updatePrice();
         clearTimeout(timer); timer = setTimeout(loadSites, 350);
     });
     siteSel.addEventListener('change', applySite);
