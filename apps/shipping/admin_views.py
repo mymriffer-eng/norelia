@@ -68,7 +68,14 @@ def waybill_create(modeladmin, request, order_id):
                 )
                 return redirect(change_url)
     else:
-        form = WaybillForm(initial={'courier_payer': default_payer(order)})
+        form = WaybillForm(initial={
+            'courier_payer': default_payer(order),
+            'delivery_type': order.delivery_type,
+            'site_id': order.courier_site_id,
+            'site_name': order.city if order.courier_site_id else '',
+            'office_id': order.courier_office_id,
+            'office_name': order.courier_office_name,
+        })
 
     context = {
         **modeladmin.admin_site.each_context(request),

@@ -98,15 +98,37 @@
                             </div>
                         </div>
                         
+                        <h6 class="mb-2">Доставка със Спиди</h6>
                         <div class="mb-3">
-                            {{ form.city.label_tag }}
+                            {% for radio in form.delivery_type %}
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="{{ radio.data.name }}" id="{{ radio.id_for_label }}" value="{{ radio.data.value }}"{% if radio.data.selected %} checked{% endif %}>
+                                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+                            </div>
+                            {% endfor %}
+                            {% if form.delivery_type.errors %}
+                                <div class="text-danger">{{ form.delivery_type.errors }}</div>
+                            {% endif %}
+                        </div>
+                        {{ form.speedy_site_id }}{{ form.speedy_site_name }}{{ form.speedy_office_id }}{{ form.speedy_office_name }}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.city.id_for_label }}">Населено място</label>
                             {{ form.city }}
+                            <select id="siteSelect" class="form-select mt-2 d-none" aria-label="Изберете населено място"></select>
+                            <div id="siteMsg" class="form-text"></div>
                             {% if form.city.errors %}
                                 <div class="text-danger">{{ form.city.errors }}</div>
                             {% endif %}
                         </div>
                         
-                        <div class="mb-3">
+                        <div class="mb-3 d-none" id="officeBox">
+                            <label for="officeSelect">Офис или автомат на Спиди</label>
+                            <select id="officeSelect" class="form-select"></select>
+                            <div id="officeMsg" class="form-text">Изберете населено място, за да видите офисите.</div>
+                        </div>
+                        
+                        <div class="mb-3" id="addressBox">
                             {{ form.address.label_tag }}
                             {{ form.address }}
                             {% if form.address.errors %}
@@ -200,10 +222,105 @@
 document.addEventListener('DOMContentLoaded', function () {
     var toggle = document.getElementById('{{ form.is_company.id_for_label }}');
     var box = document.getElementById('companyFields');
-    if (!toggle || !box) return;
-    toggle.addEventListener('change', function () {
-        box.classList.toggle('d-none', !toggle.checked);
+    if (toggle && box) {
+        toggle.addEventListener('change', function () {
+            box.classList.toggle('d-none', !toggle.checked);
+        });
+    }
+
+    // Speedy settlement and office selection
+    var sitesUrl = "{% url 'shipping:sites' %}";
+    var officesUrl = "{% url 'shipping:offices' %}";
+    var $ = function (id) { return document.getElementById(id); };
+    var city = $('{{ form.city.id_for_label }}');
+    var siteSel = $('siteSelect'), siteMsg = $('siteMsg');
+    var officeBox = $('officeBox'), officeSel = $('officeSelect'), officeMsg = $('officeMsg');
+    var addressBox = $('addressBox');
+    var siteId = $('{{ form.speedy_site_id.id_for_label }}'), siteName = $('{{ form.speedy_site_name.id_for_label }}');
+    var officeId = $('{{ form.speedy_office_id.id_for_label }}'), officeName = $('{{ form.speedy_office_name.id_for_label }}');
+    var radios = document.querySelectorAll('input[name="delivery_type"]');
+    var timer = null, pendingSite = siteId.value, pendingOffice = officeId.value;
+
+    function deliveryType() {
+        var r = document.querySelector('input[name="delivery_type"]:checked');
+        return r ? r.value : 'address';
+    }
+    function getJson(url) {
+        return fetch(url, {credentials: 'same-origin'}).then(function (r) { return r.json(); });
+    }
+    function fill(sel, items, placeholder) {
+        sel.innerHTML = '';
+        var p = document.createElement('option');
+        p.value = ''; p.textContent = placeholder;
+        sel.appendChild(p);
+        items.forEach(function (it) {
+            var o = document.createElement('option');
+            o.value = it.id; o.textContent = it.label; o.dataset.name = it.name;
+            sel.appendChild(o);
+        });
+    }
+    function applySite() {
+        var o = siteSel.options[siteSel.selectedIndex];
+        siteId.value = o && o.value ? o.value : '';
+        siteName.value = o && o.value ? o.dataset.name : '';
+        officeId.value = ''; officeName.value = '';
+        if (deliveryType() === 'office') loadOffices();
+    }
+    function applyOffice() {
+        var o = officeSel.options[officeSel.selectedIndex];
+        officeId.value = o && o.value ? o.value : '';
+        officeName.value = o && o.value ? o.dataset.name : '';
+    }
+    function loadSites() {
+        var q = city.value.trim().replace(/^(гр|с|к\.к|м)\.\s*/i, '');
+        if (q.length < 2) { siteSel.classList.add('d-none'); return; }
+        siteMsg.textContent = 'Търсене...';
+        getJson(sitesUrl + '?q=' + encodeURIComponent(q)).then(function (d) {
+            var items = d.results || [];
+            siteMsg.textContent = d.error ? '' : (items.length ? '' : 'Не е намерено населено място.');
+            siteSel.classList.toggle('d-none', !items.length);
+            fill(siteSel, items, 'Изберете населено място от списъка');
+            if (pendingSite) { siteSel.value = pendingSite; pendingSite = ''; }
+            else { siteSel.value = siteId.value; }
+            applySiteKeepOffice();
+        }).catch(function () { siteMsg.textContent = ''; });
+    }
+    function applySiteKeepOffice() {
+        var keep = officeId.value;
+        var o = siteSel.options[siteSel.selectedIndex];
+        siteId.value = o && o.value ? o.value : '';
+        siteName.value = o && o.value ? o.dataset.name : '';
+        if (!siteId.value) { officeId.value = ''; officeName.value = ''; }
+        if (deliveryType() === 'office') { if (keep) pendingOffice = keep; loadOffices(); }
+    }
+    function loadOffices() {
+        fill(officeSel, [], 'Изберете офис или автомат');
+        if (!siteId.value) { officeMsg.textContent = 'Изберете населено място, за да видите офисите.'; return; }
+        officeMsg.textContent = 'Зареждане...';
+        getJson(officesUrl + '?site=' + encodeURIComponent(siteId.value)).then(function (d) {
+            var items = d.results || [];
+            fill(officeSel, items, 'Изберете офис или автомат');
+            officeMsg.textContent = d.error ? 'Списъкът временно не е достъпен. Изберете доставка до адрес.' : (items.length ? '' : 'Няма офиси в това населено място.');
+            if (pendingOffice) { officeSel.value = pendingOffice; pendingOffice = ''; }
+            applyOffice();
+        }).catch(function () { officeMsg.textContent = 'Списъкът временно не е достъпен. Изберете доставка до адрес.'; });
+    }
+    function applyType() {
+        var office = deliveryType() === 'office';
+        officeBox.classList.toggle('d-none', !office);
+        addressBox.classList.toggle('d-none', office);
+        if (office) loadOffices();
+    }
+
+    city.addEventListener('input', function () {
+        siteId.value = ''; siteName.value = ''; officeId.value = ''; officeName.value = '';
+        clearTimeout(timer); timer = setTimeout(loadSites, 350);
     });
+    siteSel.addEventListener('change', applySite);
+    officeSel.addEventListener('change', applyOffice);
+    radios.forEach(function (r) { r.addEventListener('change', applyType); });
+    applyType();
+    if (city.value.trim()) loadSites();
 });
 </script>
 {% endblock %}

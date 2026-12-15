@@ -37,7 +37,20 @@ class CheckoutForm(forms.Form):
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'София'})
     )
     
+    delivery_type = forms.ChoiceField(
+        choices=[('address', 'До адрес'), ('office', 'До офис или автомат на Спиди')],
+        initial='address',
+        label='Доставка',
+        widget=forms.RadioSelect()
+    )
+    
+    speedy_site_id = forms.IntegerField(required=False, widget=forms.HiddenInput())
+    speedy_site_name = forms.CharField(required=False, max_length=100, widget=forms.HiddenInput())
+    speedy_office_id = forms.IntegerField(required=False, widget=forms.HiddenInput())
+    speedy_office_name = forms.CharField(required=False, max_length=255, widget=forms.HiddenInput())
+    
     address = forms.CharField(
+        required=False,
         label='Адрес за доставка',
         widget=forms.Textarea(attrs={
             'class': 'form-control', 
@@ -103,8 +116,29 @@ class CheckoutForm(forms.Form):
         widget=forms.RadioSelect()
     )
     
+    def _clean_delivery(self, cleaned):
+        if cleaned.get('delivery_type') == 'office':
+            office_id = cleaned.get('speedy_office_id')
+            office_name = (cleaned.get('speedy_office_name') or '').strip()
+            if not office_id or not office_name:
+                self.add_error('delivery_type', 'Изберете офис или автомат на Спиди от списъка.')
+            else:
+                cleaned['address'] = f'Офис на Спиди: {office_name}'
+        else:
+            cleaned['speedy_office_id'] = None
+            cleaned['speedy_office_name'] = ''
+            if not (cleaned.get('address') or '').strip():
+                self.add_error('address', 'Въведете адрес за доставка.')
+        
+        site_name = (cleaned.get('speedy_site_name') or '').strip()
+        if cleaned.get('speedy_site_id') and site_name:
+            cleaned['city'] = site_name[:100]
+        else:
+            cleaned['speedy_site_id'] = None
+    
     def clean(self):
         cleaned = super().clean()
+        self._clean_delivery(cleaned)
         company_fields = ['company_name', 'company_eik', 'company_vat_number', 'company_mol', 'company_address']
         
         if not cleaned.get('is_company'):

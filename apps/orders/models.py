@@ -50,6 +50,17 @@ class Order(models.Model):
     city = models.CharField(max_length=100, verbose_name='Град')
     address = models.TextField(verbose_name='Адрес за доставка')
     
+    # Courier delivery choice made at checkout (Speedy)
+    delivery_type = models.CharField(
+        max_length=10,
+        choices=[('address', 'До адрес'), ('office', 'До офис')],
+        default='address',
+        verbose_name='Вид доставка'
+    )
+    courier_site_id = models.BigIntegerField(null=True, blank=True, verbose_name='ID на населено място (Спиди)')
+    courier_office_id = models.IntegerField(null=True, blank=True, verbose_name='ID на офис (Спиди)')
+    courier_office_name = models.CharField(max_length=255, blank=True, verbose_name='Офис на куриера')
+    
     # Company details (for invoices to companies)
     is_company = models.BooleanField(default=False, verbose_name='Фирмен клиент')
     company_name = models.CharField(max_length=200, blank=True, verbose_name='Фирма')

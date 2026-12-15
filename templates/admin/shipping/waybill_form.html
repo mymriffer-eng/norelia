@@ -66,6 +66,8 @@
   var officeId = $('id_office_id'), officeName = $('id_office_name');
   var timer = null;
   var initialSite = siteId.value, initialOffice = officeId.value;
+  // Stored names look like "гр. София" - the search matches the bare name
+  search.value = search.value.replace(/^(гр|с|к\.к|м)\.\s*/i, '');
 
   function fetchJson(url) { return fetch(url, {credentials: 'same-origin'}).then(function (r) { return r.json(); }); }
 

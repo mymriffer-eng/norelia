@@ -229,6 +229,7 @@ def robots_txt(request):
         "Disallow: /orders/",
         "Disallow: /cart/",
         "Disallow: /checkout/",
+        "Disallow: /shipping/",
         "",
         "Sitemap: " + request.build_absolute_uri('/sitemap.xml')
     ]

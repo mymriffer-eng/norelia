@@ -35,6 +35,7 @@ urlpatterns = [
     path('', include('apps.shop.urls')),
     path('orders/', include('apps.orders.urls')),
     path('invoices/', include('apps.invoices.urls')),
+    path('shipping/', include('apps.shipping.urls')),
     
     # Django Allauth
     path('accounts/', include('allauth.urls')),

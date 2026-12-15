@@ -46,6 +46,7 @@ class OrderAdmin(admin.ModelAdmin):
         'phone',
         'city',
         'address',
+        'delivery_type',
         'is_company',
         'company_name',
         'company_eik',
@@ -72,7 +73,7 @@ class OrderAdmin(admin.ModelAdmin):
             'fields': ('first_name', 'last_name', 'email', 'phone')
         }),
         ('Delivery Address', {
-            'fields': ('city', 'address')
+            'fields': ('delivery_type', 'city', 'address')
         }),
         ('Company Details', {
             'fields': ('is_company', 'company_name', 'company_eik', 'company_vat_number', 'company_mol', 'company_address')
