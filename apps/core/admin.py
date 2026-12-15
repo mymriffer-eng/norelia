@@ -40,6 +40,9 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ('Shop Settings', {
             'fields': ('free_shipping_threshold',)
         }),
+        ('Спиди', {
+            'fields': ('speedy_dropoff_office_id',)
+        }),
         ('Коледна украса', {
             'fields': ('christmas_theme',)
         }),

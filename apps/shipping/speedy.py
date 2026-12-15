@@ -147,8 +147,10 @@ def build_shipment(order, delivery_type, site_id=None, office_id=None, weight=No
         }
 
     weight = float(weight or settings.SPEEDY_DEFAULT_WEIGHT)
+    sender = _sender()
     return {
         'recipient': recipient,
+        **({'sender': sender} if sender else {}),
         'service': {
             'serviceId': settings.SPEEDY_SERVICE_ID,
             'autoAdjustPickupDate': True,
@@ -173,6 +175,14 @@ def build_shipment(order, delivery_type, site_id=None, office_id=None, weight=No
     }
 
 
+def _sender():
+    """Sender block: hand the parcel over in a Speedy office instead of pickup from the address"""
+    from apps.core.models import SiteSettings
+    site = SiteSettings.objects.first()
+    office_id = site.speedy_dropoff_office_id if site else None
+    return {'dropoffOfficeId': office_id} if office_id else None
+
+
 def calculate_price(delivery_type, site_id, office_id, cod_amount, weight=None, courier_payer='recipient'):
     """Courier price with VAT (Decimal) for a COD parcel"""
     if delivery_type == 'office':
@@ -186,9 +196,11 @@ def calculate_price(delivery_type, site_id, office_id, cod_amount, weight=None, 
             'privatePerson': True,
             'addressLocation': {'countryId': COUNTRY_BG, 'siteId': int(site_id)},
         }
+    sender = _sender()
     data = call(
         '/calculate',
         recipient=recipient,
+        **({'sender': sender} if sender else {}),
         service={
             'serviceIds': [settings.SPEEDY_SERVICE_ID],
             'autoAdjustPickupDate': True,

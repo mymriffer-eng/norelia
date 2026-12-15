@@ -61,7 +61,8 @@ def price(request):
 
     if _limited(request):
         return JsonResponse({'error': 'Твърде много заявки. Опитайте след малко.'}, status=429)
-    key = f'speedy-price:{delivery_type}:{office_id if delivery_type == "office" else site_id}:{total}'
+    dropoff = (speedy._sender() or {}).get('dropoffOfficeId', 0)
+    key = f'speedy-price:{dropoff}:{delivery_type}:{office_id if delivery_type == "office" else site_id}:{total}'
     amount = cache.get(key)
     if amount is None:
         try:

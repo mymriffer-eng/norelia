@@ -60,6 +60,11 @@ class SiteSettings(models.Model):
         default=100,
         help_text='Order total for free shipping'
     )
+    speedy_dropoff_office_id = models.PositiveIntegerField(
+        null=True, blank=True,
+        verbose_name='Офис на Спиди, където предавам пратките (ID)',
+        help_text='Ако сам занасяте пратките в офис, отпада таксата за взимане от адрес. Оставете празно, ако куриерът взима от адрес.'
+    )
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
