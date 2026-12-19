@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load l10n %}
 {% load crispy_forms_tags %}
 
 {% block title %}Поръчка - {{ block.super }}{% endblock %}
@@ -151,7 +152,7 @@
                             {{ form.payment_method }}
                         </div>
                         
-                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
+                        <button type="submit" class="btn btn-cta btn-lg w-100 mt-3">
                             Поръчай със задължение за плащане
                         </button>
                         <p class="small text-muted mt-2 mb-0">
@@ -199,10 +200,11 @@
                     
                     <hr>
                     
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between align-items-baseline">
                         <strong>Обща сума:</strong>
-                        <strong class="text-primary fs-4">{{ total }} €</strong>
+                        <strong class="text-primary fs-4" id="orderTotal" data-goods="{{ total|unlocalize }}">{{ total }} €</strong>
                     </div>
+                    <div class="small text-muted text-end d-none" id="orderTotalNote">Включва доставката според тарифата на куриера, плаща се при получаване.</div>
                 </div>
             </div>
             
@@ -243,6 +245,19 @@ document.addEventListener('DOMContentLoaded', function () {
     var priceUrl = "{% url 'shipping:price' %}";
     var priceBox = $('shippingPrice'), priceTimer = null;
     var defaultPrice = priceBox ? priceBox.textContent : '';
+    var totalBox = $('orderTotal'), totalNote = $('orderTotalNote');
+    var goods = parseFloat(totalBox.dataset.goods);
+    var money = function (n) { return n.toFixed(2).replace('.', ','); };
+
+    function showTotal(shipping) {
+        if (shipping === null) {
+            totalBox.textContent = money(goods) + ' \u20ac';
+            totalNote.classList.add('d-none');
+        } else {
+            totalBox.textContent = money(goods + shipping) + ' \u20ac';
+            totalNote.classList.remove('d-none');
+        }
+    }
 
     function updatePrice() {
         if (!priceBox) return;
@@ -251,15 +266,17 @@ document.addEventListener('DOMContentLoaded', function () {
             var office = deliveryType() === 'office';
             if ((office && !officeId.value) || (!office && !siteId.value)) {
                 priceBox.textContent = defaultPrice;
+                showTotal(null);
                 return;
             }
             var qs = '?type=' + (office ? 'office' : 'address') + '&site=' + encodeURIComponent(siteId.value) + '&office=' + encodeURIComponent(officeId.value);
             priceBox.textContent = 'Изчисляване...';
             getJson(priceUrl + qs).then(function (d) {
-                if (d.free) priceBox.textContent = 'Безплатна';
-                else if (d.price) priceBox.textContent = d.price + ' € (плаща се при получаване)';
-                else priceBox.textContent = defaultPrice;
-            }).catch(function () { priceBox.textContent = defaultPrice; });
+                var p = parseFloat(d.price);
+                if (d.free) { priceBox.textContent = 'Безплатна'; showTotal(null); }
+                else if (!isNaN(p)) { priceBox.textContent = money(p) + ' \u20ac (плаща се при получаване)'; showTotal(p); }
+                else { priceBox.textContent = defaultPrice; showTotal(null); }
+            }).catch(function () { priceBox.textContent = defaultPrice; showTotal(null); });
         }, 200);
     }
 

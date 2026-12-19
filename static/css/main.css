@@ -67,6 +67,56 @@ body {
     border-color: #B38A4D;
 }
 
+/* Call-to-action buttons (add to cart / order) */
+.btn-cta {
+    background: linear-gradient(135deg, #ff5d73 0%, #e0244a 100%);
+    border: 0;
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: .02em;
+    box-shadow: 0 6px 18px rgba(224, 36, 74, .35);
+    animation: cta-pulse 2.6s ease-in-out infinite;
+}
+
+.btn-cta:hover,
+.btn-cta:focus,
+.btn-cta:active {
+    background: linear-gradient(135deg, #ff4560 0%, #c81c3f 100%) !important;
+    color: #fff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(224, 36, 74, .5);
+}
+
+@keyframes cta-pulse {
+    0%, 100% { box-shadow: 0 6px 18px rgba(224, 36, 74, .35); }
+    50% { box-shadow: 0 6px 26px rgba(224, 36, 74, .65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-cta { animation: none; }
+}
+
+/* Trust badges under the add-to-cart button */
+.trust-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem 1.25rem;
+    margin-top: 1rem;
+}
+
+.trust-badges .trust-item {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .9rem;
+    color: var(--text-dark);
+}
+
+.trust-badges .trust-item i {
+    font-size: 1.4rem;
+    color: var(--primary-color);
+}
+
 /* Hero Section */
 .hero-carousel .carousel-item img {
     aspect-ratio: 3 / 2;

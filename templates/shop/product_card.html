@@ -51,7 +51,7 @@
             <form method="post" action="{% url 'shop:add_to_cart' product.id %}">
                 {% csrf_token %}
                 <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="btn btn-primary w-100">
+                <button type="submit" class="btn btn-cta w-100">
                     <i class="bi bi-cart-plus"></i> Добави в количката
                 </button>
             </form>
