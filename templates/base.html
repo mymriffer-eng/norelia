@@ -147,12 +147,12 @@
                     <p class="text-muted">{{ site_settings.site_description }}</p>
                     {% if site_settings %}
                         {% if site_settings.instagram_url %}
-                            <a href="{{ site_settings.instagram_url }}" class="text-decoration-none me-3" target="_blank">
+                            <a href="{{ site_settings.instagram_url }}" class="text-decoration-none me-4 fs-2" target="_blank" rel="noopener" aria-label="Instagram">
                                 <i class="bi bi-instagram"></i>
                             </a>
                         {% endif %}
                         {% if site_settings.facebook_url %}
-                            <a href="{{ site_settings.facebook_url }}" class="text-decoration-none" target="_blank">
+                            <a href="{{ site_settings.facebook_url }}" class="text-decoration-none fs-2" target="_blank" rel="noopener" aria-label="Facebook">
                                 <i class="bi bi-facebook"></i>
                             </a>
                         {% endif %}
